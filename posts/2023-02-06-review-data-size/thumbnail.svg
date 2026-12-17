@@ -1,7 +1,0 @@
-<svg xmlns="http://www.w3.org/2000/svg" width="600" height="340" viewBox="0 0 600 340">
-<rect width="600" height="340" fill="#4a6b3a"/>
-<circle cx="530" cy="50" r="130" fill="#fff" opacity="0.07"/>
-<text x="560" y="305" text-anchor="end" font-size="56" font-weight="700" fill="#fff" opacity="0.2" font-family="Georgia, serif">{ }</text>
-<text x="44" y="62" font-size="18" letter-spacing="2" fill="#fff" opacity="0.85" font-family="Inter, Arial, sans-serif">DATA</text>
-<g font-family="Inter, Arial, sans-serif"><text x="44" y="154" font-size="34" font-weight="700" fill="#fff">How big is the</text><text x="44" y="196" font-size="34" font-weight="700" fill="#fff">training data?</text></g>
-</svg>
