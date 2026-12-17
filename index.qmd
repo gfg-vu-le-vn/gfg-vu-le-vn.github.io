@@ -1,0 +1,18 @@
+---
+title: "Blog"
+subtitle: "Rebuild it in code, then explain it."
+listing:
+  contents: posts
+  type: grid
+  grid-columns: 3
+  image-height: 170px
+  sort: "date desc"
+  fields: [image, date, title, description, categories]
+  categories: true
+  sort-ui: true
+  filter-ui: true
+  feed: true
+page-layout: full
+title-block-banner: false
+toc: false
+---

@@ -1,9 +1,4 @@
-*.swp
-~*
-*~
-_site
-.sass-cache
-.jekyll-cache
-.jekyll-metadata
-vendor
-_notebooks/.ipynb_checkpoints
+_site/
+.quarto/
+.ipynb_checkpoints/
+__pycache__/

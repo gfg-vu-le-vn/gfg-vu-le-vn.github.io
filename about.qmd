@@ -1,0 +1,11 @@
+---
+title: "About"
+toc: false
+---
+
+I am Le Quang Vu. I learn machine learning by building it from scratch: autograd, language models, attention and GPT.
+
+Each post starts from a small idea, builds it in code step by step, and explains what happens.
+
+- Code: [github.com/gfg-vu-le-vn](https://github.com/gfg-vu-le-vn)
+- Paper reproductions: [pinocchio](https://github.com/gfg-vu-le-vn/pinocchio)

@@ -1,0 +1,37 @@
+project:
+  type: website
+  render:
+    - index.qmd
+    - about.qmd
+    - posts/**
+
+website:
+  title: "Le Quang Vu"
+  description: "Rebuild ML ideas from scratch in code, then explain them."
+  site-url: https://gfg-vu-le-vn.github.io
+  repo-url: https://github.com/gfg-vu-le-vn/gfg-vu-le-vn.github.io
+  navbar:
+    right:
+      - text: Blog
+        href: index.qmd
+      - about.qmd
+      - icon: github
+        href: https://github.com/gfg-vu-le-vn
+      - icon: rss
+        href: index.xml
+  page-footer:
+    center: "© Le Quang Vu · Built with Quarto"
+
+format:
+  html:
+    theme:
+      light: [cosmo, styles.scss]
+      dark: [darkly, styles.scss]
+    toc: true
+    code-copy: true
+    highlight-style: github
+    html-math-method: katex
+    smooth-scroll: true
+
+execute:
+  enabled: false

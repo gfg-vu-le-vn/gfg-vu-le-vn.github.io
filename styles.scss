@@ -1,0 +1,22 @@
+/*-- scss:defaults --*/
+$font-family-sans-serif: "Inter", system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
+$primary: #2f6feb;
+
+/*-- scss:rules --*/
+@import url("https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap");
+
+.quarto-grid-item.card {
+  border: 1px solid rgba(127, 127, 127, 0.18);
+  border-radius: 10px;
+  overflow: hidden;
+  transition: transform 0.15s ease, box-shadow 0.15s ease;
+}
+.quarto-grid-item.card:hover {
+  transform: translateY(-3px);
+  box-shadow: 0 8px 24px rgba(0, 0, 0, 0.12);
+}
+.quarto-grid-item .card-img-top img,
+.quarto-grid-item .card-img-top { object-fit: cover; }
+.quarto-grid-item .card-title { font-weight: 600; font-size: 1.05rem; }
+.quarto-grid-item .listing-date { font-size: 0.8rem; opacity: 0.7; }
+.quarto-grid-item .card-text { font-size: 0.9rem; }
