@@ -1,0 +1,454 @@
+---
+title: "LoRA, explained with one small matrix multiplication"
+description: "LoRA and DoRA, built up from one tiny matrix-vector product you can check by hand."
+date: 2026-12-19
+categories: [lora, fine-tuning]
+image: thumbnail.svg
+---
+
+LoRA (Low-Rank Adaptation) fine-tunes a big model by leaving its weight matrix W frozen and learning a small correction B·A next to it. If you understand one matrix-vector multiplication, you can understand LoRA.
+
+The post has two parts, and both use one tiny example you can check by hand. Part 1 builds LoRA in six steps:
+
+1. What W·x actually does: each row of W extracts one feature from x.
+2. Why fine-tuning all of W is expensive, and the LoRA idea.
+3. What A·x does: A extracts a few new features.
+4. What B does: it writes those features back into the outputs.
+5. Why B·A approximates the change to W, and how A and B split the job W does alone.
+6. Rank 2: two detectors in A, and a mixing recipe per output in B.
+
+Part 2 covers DoRA. It keeps everything from Part 1 and adds one idea: normalize each feature extractor to unit length, then learn its length separately. Part 2 explains why that normalization matters.
+
+Throughout, x is the input vector, W is a pretrained weight matrix, and r is the LoRA rank (a small number like 1, 8 or 16).
+
+## Part 1: LoRA
+
+### Step 1: W·x is a stack of feature detectors
+
+Multiplying W by x means taking the dot product of every row of W with x. Each row wᵢ is a pattern, and wᵢ·x scores how strongly x matches it. So W·x is feature extraction: one output number per row.
+
+$$
+Wx = \begin{bmatrix} - & w_1 & - \\ - & w_2 & - \\ & \vdots & \\ - & w_n & - \end{bmatrix} x = \begin{bmatrix} w_1 \cdot x \\ w_2 \cdot x \\ \vdots \\ w_n \cdot x \end{bmatrix}
+$$
+
+In a notebook it is common to draw the wᵢ as standing columns next to a lying x, as in the sketch this post started from. That is the same picture: each output entry is “x dotted with one wᵢ”.
+
+#### A concrete example
+
+Let x describe a clothing item with 4 numbers: how red it is, how floral, how much leather, how light the fabric.
+
+$$
+x = \begin{bmatrix} 2 \\ 1 \\ 0 \\ 3 \end{bmatrix} \quad \begin{matrix} \text{red} \\ \text{floral} \\ \text{leather} \\ \text{light fabric} \end{matrix}
+$$
+
+A pretrained W with 3 rows turns that into 3 style scores. Each row says which input features that style cares about.
+
+| Row of W | Pattern (red, floral, leather, light) | Dot product with x | Output |
+|---|---|---|---|
+| w₁ summer | (0, 1, 0, 1) | 0·2 + 1·1 + 0·0 + 1·3 | 4 |
+| w₂ evening | (1, 0, 1, 0) | 1·2 + 0·1 + 1·0 + 0·3 | 2 |
+| w₃ winter | (0, 0, 1, −1) | 0·2 + 0·1 + 1·0 − 1·3 | −3 |
+
+$$
+Wx = \begin{bmatrix} 0 & 1 & 0 & 1 \\ 1 & 0 & 1 & 0 \\ 0 & 0 & 1 & -1 \end{bmatrix} \begin{bmatrix} 2 \\ 1 \\ 0 \\ 3 \end{bmatrix} = \begin{bmatrix} 4 \\ 2 \\ -3 \end{bmatrix}
+$$
+
+The item reads as very summery, a little evening, and not winter at all. Keep this picture in mind: rows of a matrix are questions asked about x, and the output is the list of answers.
+
+### Step 2: Fine-tuning without touching W
+
+Suppose a shop now runs a holiday campaign and wants red items to score higher, mostly as evening wear. Classic fine-tuning would learn a new W’ = W + ΔW, updating every number in W.
+
+In our toy W that is 3 × 4 = 12 numbers. In a real model one W is often 4096 × 4096, about 16.8 million numbers, and there are hundreds of such matrices. Storing a full copy per task gets expensive fast.
+
+LoRA’s bet is that the change ΔW for a new task is simple: it only needs a few new features, not millions of independent tweaks. So LoRA freezes W and writes the change as a product of two thin matrices:
+
+$$
+h = Wx + \Delta W x \approx Wx + B\,(A\,x), \qquad A \in \mathbb{R}^{r \times k},\; B \in \mathbb{R}^{d \times r}
+$$
+
+Here k is the input size (4 in our example), d is the output size (3), and r is the rank, the number of new features. Order matters: A touches x first, then B touches the result. Only A and B are trained.
+
+### Step 3: A·x extracts a few new features
+
+A works exactly like W in Step 1: each row of A is a pattern, and A·x scores x against it. The difference is that A has only r rows, so it extracts only r features. With r = 1, A is a single row.
+
+Say training learns a “festive” detector that adds up red and floral:
+
+$$
+A = \begin{bmatrix} 1 & 1 & 0 & 0 \end{bmatrix}, \qquad Ax = 1\cdot 2 + 1\cdot 1 + 0\cdot 0 + 0\cdot 3 = 3
+$$
+
+The whole 4-number input is squeezed into one number: festiveness = 3. That is why A is called the down-projection. It goes from k dimensions to r dimensions, and it decides *what* new information the update will use.
+
+On its own, though, that number is useless. The model needs 3 style scores, not one festiveness score. Something has to say how festiveness should change summer, evening and winter. That is B’s job.
+
+### Step 4: B writes the new features back into the outputs
+
+B is a d × r matrix. With r = 1 it is a single column, one weight per output. Each weight says how much the festive feature should push that output.
+
+$$
+B = \begin{bmatrix} 1 \\ 2 \\ 0 \end{bmatrix} \begin{matrix} \text{summer} \\ \text{evening} \\ \text{winter} \end{matrix}, \qquad B(Ax) = \begin{bmatrix} 1 \\ 2 \\ 0 \end{bmatrix} \cdot 3 = \begin{bmatrix} 3 \\ 6 \\ 0 \end{bmatrix}
+$$
+
+Add that correction to the frozen output from Step 1:
+
+| Output | Frozen W·x | LoRA B·A·x | New total |
+|---|---|---|---|
+| summer | 4 | +3 | 7 |
+| evening | 2 | +6 | 8 |
+| winter | −3 | +0 | −3 |
+
+The red floral item now reads as evening wear first, which is what the campaign wanted. W did not change at all.
+
+So the two roles are:
+
+- **A reads.** It asks r new questions of the input (down-projection, k → r).
+- **B writes.** It decides where each answer goes in the output and how strongly (up-projection, r → d).
+
+A good analogy is a reporter and an editor. The reporter (A) boils a long story down to a few key facts. The editor (B) decides which pages of the paper each fact goes on.
+
+### Step 5: B·A is a small matrix shaped like W
+
+Multiply B and A first and you get a full 3 × 4 matrix, the same shape as W:
+
+$$
+BA = \begin{bmatrix} 1 \\ 2 \\ 0 \end{bmatrix} \begin{bmatrix} 1 & 1 & 0 & 0 \end{bmatrix} = \begin{bmatrix} 1 & 1 & 0 & 0 \\ 2 & 2 & 0 & 0 \\ 0 & 0 & 0 & 0 \end{bmatrix} = \Delta W
+$$
+
+Check it: (BA)·x = (3, 6, 0), the same as B·(A·x). So B·A plays the role of ΔW, the *change* to W. Two precise points are easy to mix up:
+
+- It is B·A (d × r times r × k), not A·B. A·B would be r × r, the wrong shape.
+- B·A approximates the update ΔW, not W itself. The final weight is W + B·A. LoRA never tries to compress the pretrained W.
+
+#### How A and B mirror W
+
+Look at the rows of B·A: row 1 is 1 × A, row 2 is 2 × A, row 3 is 0 × A. Every row of ΔW is a copy of A’s pattern, scaled by one entry of B. That is what “rank 1” means: ΔW can only ask one question of x, then send the answer to each output in different amounts.
+
+W in Step 1 did both jobs in one go. Each of its rows was a detector and an output at the same time. LoRA splits that into two stages:
+
+|  | W (pretrained) | A (LoRA) | B (LoRA) |
+|---|---|---|---|
+| Shape | d × k | r × k | d × r |
+| Rows are | d detectors, one per output | r new detectors | how much each output uses each detector |
+| Job | read x and write outputs | read x (k → r) | write outputs (r → d) |
+| Trained in LoRA? | no, frozen | yes | yes |
+
+In fact any matrix, W included, can be written as a sum of read-then-write pairs: W = σ₁u₁v₁ᵀ + σ₂u₂v₂ᵀ + … (the singular value decomposition). Each vᵢ reads, like a row of A. Each uᵢ writes, like a column of B. A full W needs many pairs. LoRA’s claim is that the task-specific change needs only r of them.
+
+With r = 2, A gets a second row and B gets a second column. The next step works that through.
+
+### Step 6: Rank 2, two detectors and a mixing recipe
+
+With r = 2, A has two rows, so it asks x two questions. B has two columns, so every output gets its own recipe for mixing the two answers. To see both detectors at work, we run two items through the same A and B.
+
+#### A: two detectors
+
+Keep the festive detector and add a “heavy” detector that likes leather and dislikes light fabric:
+
+$$
+A = \begin{bmatrix} 1 & 1 & 0 & 0 \\ 0 & 0 & 2 & -1 \end{bmatrix} \begin{matrix} \leftarrow a_1 \text{ festive} \\ \leftarrow a_2 \text{ heavy} \end{matrix}
+$$
+
+| Item | x (red, floral, leather, light) | festive a₁·x | heavy a₂·x |
+|---|---|---|---|
+| Red floral summer dress | (2, 1, 0, 3) | 3 | −3 |
+| Red leather jacket | (2, 0, 3, 0) | 2 | 6 |
+
+A now squeezes each 4-number item into 2 numbers. The dress is festive and clearly not heavy. The jacket is a bit festive and very heavy.
+
+#### B: one mixing recipe per output
+
+Read B by rows. Row i says how output i combines the two answers:
+
+$$
+B = \begin{bmatrix} 1 & -1 \\ 2 & 1 \\ 0 & 1 \end{bmatrix} \begin{matrix} \text{summer} = 1\cdot\text{festive} - 1\cdot\text{heavy} \\ \text{evening} = 2\cdot\text{festive} + 1\cdot\text{heavy} \\ \text{winter} = 0\cdot\text{festive} + 1\cdot\text{heavy} \end{matrix}
+$$
+
+Read B by columns and you see where each detector writes. Column 1 (festive) feeds summer and evening. Column 2 (heavy) pushes winter and evening up and summer down.
+
+#### Results
+
+| Item | Frozen W·x (summer, evening, winter) | B·A·x | New total | Top style |
+|---|---|---|---|---|
+| Red floral summer dress | (4, 2, −3) | (6, 3, −3) | (10, 5, −6) | summer |
+| Red leather jacket | (0, 5, 3) | (−4, 10, 6) | (−4, 15, 9) | evening |
+
+With rank 1, every item could only be nudged along one direction. With rank 2, the dress and the jacket are moved in different directions, because each one lights up a different mix of the two detectors.
+
+#### What ΔW looks like now
+
+$$
+BA = \underbrace{\begin{bmatrix} 1 \\ 2 \\ 0 \end{bmatrix} a_1}_{\text{festive pair}} + \underbrace{\begin{bmatrix} -1 \\ 1 \\ 1 \end{bmatrix} a_2}_{\text{heavy pair}} = \begin{bmatrix} 1 & 1 & -2 & 1 \\ 2 & 2 & 2 & -1 \\ 0 & 0 & 2 & -1 \end{bmatrix}
+$$
+
+A rank-2 update is just two rank-1 pairs added together, one per detector. Every row of ΔW is a mix of a₁ and a₂, with the mixing weights taken from that row of B. For example, the evening row is 2·a₁ + 1·a₂ = (2, 2, 2, −1). So rank r means ΔW can only look for r patterns in x, but each output can combine them in its own way.
+
+One honest caveat: here LoRA has 2 × (3 + 4) = 14 numbers, more than the 12 in a full 3 × 4 ΔW. Matrices this small are only for building intuition. The savings appear at real sizes, as the next section shows.
+
+### Why it saves so much
+
+LoRA trains r × (d + k) numbers instead of d × k. The gap is small in the toy example and huge at real sizes.
+
+| Case | Full ΔW | LoRA (A + B) | Share |
+|---|---|---|---|
+| Toy example, 3 × 4, r = 1 | 12 | 4 + 3 = 7 | 58% |
+| One 4096 × 4096 layer, r = 8 | 16,777,216 | 65,536 | 0.39% |
+
+### Practical details
+
+- **Start at zero.** A starts random and B starts at zero, so B·A = 0 and the model behaves exactly like the pretrained one on step 0.
+- **Scaling.** The update is usually multiplied by α / r, so changing r does not force you to retune the learning rate.
+- **No extra cost at inference.** After training you can add B·A into W once and serve a normal model. Or keep several small A, B pairs and swap them per task.
+
+## Part 2: DoRA
+
+DoRA did not start as a formula. It started with an old tool for looking at weights (normalization), then a measurement that exposed a weakness in LoRA, then a fix that follows from both. This part follows that path in order. The DoRA formula only appears at the end of Step 4, once every piece of it has a reason.
+
+### Step 1: The role of normalization
+
+Normalization lets you look at a feature extractor’s two properties separately: how loud it is, and what pattern it looks for.
+
+#### Two knobs hidden in every dot product
+
+In Part 1, each row wᵢ of W was a feature extractor with output wᵢ·x. Any dot product can be split into two lengths and an angle:
+
+$$
+w_i \cdot x = \underbrace{\lVert w_i \rVert}_{\text{volume}} \cdot \lVert x \rVert \cdot \underbrace{\cos\theta_i}_{\text{pattern match}}
+$$
+
+- **Direction** (the angle θᵢ) is the pattern. cos θᵢ is 1 when x points exactly along wᵢ, 0 when they have nothing in common, and negative when they are opposite.
+- **Length** ‖wᵢ‖ is a volume knob. Doubling it doubles the output for every input, without changing what the extractor responds to.
+
+For the evening row w₂ = (1, 0, 1, 0) and the summer dress x = (2, 1, 0, 3):
+
+| Quantity | Value |
+|---|---|
+| Volume ‖w₂‖ | √2 ≈ 1.41 |
+| Input length ‖x‖ | √14 ≈ 3.74 |
+| Pattern match cos θ₂ | 2 / (1.41 × 3.74) ≈ 0.38 |
+| Score w₂·x | 1.41 × 3.74 × 0.38 = 2 |
+
+#### What normalizing does
+
+Dividing a vector by its own length keeps its direction and throws away its length. (1, 0, 1, 0) / 1.41 = (0.71, 0, 0.71, 0) points the same way, with length exactly 1. A normalized vector carries only the pattern.
+
+#### The weight normalization trick
+
+In 2016, Salimans and Kingma used this to change how a weight is *stored*, without changing what the model can express:
+
+$$
+w = g \cdot \frac{v}{\lVert v \rVert}
+$$
+
+The weight is now built from two learnable parts. g is one number, the volume. v gives only the direction, because its length is divided away. The same w can still be represented, so nothing is lost.
+
+This helps training in three ways:
+
+1. **Each part has one job.** g learns how much. v learns what. Neither has to compromise for the other.
+2. **Updates to v only rotate it.** Stretching v (say to 1.1 · v) leaves v / ‖v‖ unchanged, so the output and the loss do not change. The gradient therefore has no part along v. It is always perpendicular to v, and a perpendicular push turns v without stretching it.
+3. **Step sizes stay steady.** The gradient on v is scaled by g / ‖v‖, which acts like an automatic step-size control.
+
+A car is a good picture. You steer with the wheel and set the speed with the pedal. One control for both would make every turn change your speed. Weight normalization gives the weights a separate wheel and pedal. Keep this lens in mind for Step 2.
+
+### Step 2: Looking at fine-tuning through that lens
+
+The DoRA authors started from a practical gap. LoRA is cheap, but it often ends up a little worse than full fine-tuning. They wanted to know what full fine-tuning does to the weights that LoRA does not.
+
+They used the weight normalization split as a measuring tool, not yet as a method. For every feature extractor in a layer, they split the weight into a magnitude (its length) and a direction (its unit vector). Then they tracked two numbers over training:
+
+- **ΔM**, how much the magnitudes changed from the pretrained weights, on average.
+- **ΔD**, how much the directions changed, measured as 1 − cos(angle between old and new direction), on average.
+
+Plotting ΔD against ΔM across layers and training checkpoints gave two very different pictures:
+
+| Method | How ΔM and ΔD move | What it means |
+|---|---|---|
+| Full fine-tuning | Negatively correlated | A layer can rotate its extractors a lot while barely changing their volume, or the reverse. The two knobs move independently. |
+| LoRA | Positively correlated | When directions change, magnitudes change by a similar amount. The two knobs move together. |
+
+That was the clue. Full fine-tuning seems to need fine control: rotate here, turn the volume there. LoRA appears to be missing that control.
+
+### Step 3: Why LoRA has this weakness
+
+LoRA adds B·A straight onto W. Volume and pattern both live in the same few numbers, so there is no separate wheel and pedal. Part 1’s toy example shows it.
+
+#### One update, both knobs
+
+The rank-1 update changed the evening row from (1, 0, 1, 0) to w₂ + (BA)₂ = (3, 2, 1, 0):
+
+| Evening row | Vector | Volume | Pattern match with the dress | Score |
+|---|---|---|---|---|
+| Frozen W | (1, 0, 1, 0) | 1.41 | 0.38 | 2 |
+| After LoRA | (3, 2, 1, 0) | 3.74 | 0.57 | 8 |
+| Change |  | × 2.6 | × 1.5 | × 4 |
+
+The goal was to make the evening detector care about red and floral, which is a change of pattern. Adding (2, 2, 0, 0) did that, but it also made the detector 2.6 times louder. Most of the jump from 2 to 8 is volume, not pattern.
+
+#### What a pure rotation would cost
+
+Suppose we wanted the new pattern at the old volume. The row would have to be (1.13, 0.76, 0.38, 0), so B·A would have to add exactly (0.13, 0.76, −0.62, 0). That is a very specific, row-specific correction. Each row needs its own correction to hold its length fixed.
+
+Low rank makes that hard. In Part 1, every row of B·A is a mix of the same r patterns in A. With r = 1, every row is a multiple of one single A. The few numbers in A and B cannot also act as a separate length control for each of the d rows.
+
+That is the weakness the measurement exposed. LoRA does change direction, but it pays for it with magnitude changes it did not need, so the two knobs move together.
+
+### Step 4: The fix, built piece by piece
+
+Put Steps 1 to 3 together and the fix almost writes itself. Weight normalization gives separate knobs. LoRA lacks them. So wrap LoRA in weight normalization. Here is the construction, one move at a time, for each row of W.
+
+**Move 1: rewrite W in weight-normalized form.** Nothing changes yet. With m = ‖W‖ (one length per row), this is exactly W:
+
+$$
+W = m \cdot \frac{W}{\lVert W \rVert}
+$$
+
+**Move 2: give the pedal its own learner.** Make m trainable. It is one number per output row, so it costs almost nothing.
+
+**Move 3: give the wheel to LoRA.** Keep W frozen and add the low-rank update inside the direction part, as in Part 1:
+
+$$
+V = W + BA
+$$
+
+**Move 4: normalize, so LoRA cannot touch the volume.** Divide V by its own length. Whatever B·A does, V / ‖V‖ has length 1, so LoRA can only rotate.
+
+Putting the moves together gives DoRA:
+
+$$
+W' = \underbrace{m}_{\text{pedal (trainable)}} \cdot \underbrace{\frac{W + BA}{\lVert W + BA \rVert}}_{\text{wheel (LoRA, normalized)}}
+$$
+
+It starts from m = ‖W‖ and B = 0, so on step 0 W’ = W and the model behaves exactly like the pretrained one.
+
+| Piece | Comes from | Fixes |
+|---|---|---|
+| m | Weight normalization’s g | Volume gets its own learner, one number per row |
+| W + BA | LoRA | Pattern changes stay cheap and low-rank |
+| ÷ ‖W + BA‖ | Weight normalization’s division | LoRA can no longer change volume by accident, and its gradients only rotate |
+
+The normalization is the piece that does the real work. Without it, m and B·A would both affect the length, and the knobs would be tangled again.
+
+#### What B·A learns: moving a point on a sphere
+
+After normalization, each row’s direction V / ‖V‖ has length 1, so it is a point on the unit sphere. m is the radius. B·A pushes V around freely in space, but only where V’s ray crosses the sphere matters. So in effect, B·A only learns how to move a point across the surface of a sphere, and m only learns how far from the center to place it.
+
+A globe is a good picture. B·A chooses latitude and longitude, which is where on Earth the extractor points. m chooses altitude, which is how loud it is.
+
+In the toy example, the evening row starts at the point (0.71, 0, 0.71, 0) on the sphere. B·A adds (2, 2, 0, 0), which moves V to (3, 2, 1, 0) and the point to (0.80, 0.53, 0.27, 0):
+
+|  | Point on the sphere | Angle moved |
+|---|---|---|
+| Frozen W | (0.71, 0, 0.71, 0) | 0° |
+| After B·A adds (2, 2, 0, 0) | (0.80, 0.53, 0.27, 0) | about 41° (cos = 0.76) |
+| If B·A added (1, 0, 1, 0) instead | (0.71, 0, 0.71, 0) | 0°, no effect |
+
+The last row shows the other half of the story. An update that points straight along W only stretches V, and normalization erases the stretch. That is why the gradient reaching B·A has no outward part. Every step it takes slides the point along the sphere’s surface.
+
+Rank still limits where the point can go. Each row of B·A is a mix of A’s r patterns, so a row’s point can only slide toward directions built from W’s row plus those r patterns. LoRA’s low rank limits the routes on the sphere, and m handles the radius separately.
+
+#### What trains and what stays frozen
+
+During DoRA training, three parts learn and only W stays frozen:
+
+| Part | Trained? | Learns | Starts at |
+|---|---|---|---|
+| W | No, frozen | nothing, it is the pretrained starting point | the pretrained weights |
+| A, B | Yes | the direction: where each row’s point sits on the sphere | A random, B = 0 |
+| m | Yes | the volume: one number per row | ‖W‖, each row’s original length |
+
+m gets its own gradient every step. In plain words, the gradient asks: “would the loss drop if this row were a little louder or quieter?” Because m is just one number per row, that question is cheap to answer. It does not use any of the low-rank budget.
+
+One detail is easy to confuse. To save memory, implementations treat the norm ‖W + BA‖ as a constant in the backward pass (see Step 6). That shortcut is about the norm only. m is still trained normally.
+
+#### Does B·A learn less than in LoRA?
+
+B·A does, but the model does not. In LoRA, B·A has to carry both the direction and the volume. In DoRA it carries only the direction, and the volume moves to m. The model still learns both, just as full fine-tuning does, and it even has slightly more parameters than LoRA because of m.
+
+The gain is that fixing one knob no longer disturbs the other. In LoRA, every rotation B·A makes also changes the volume as a side effect: × 2.6 louder in the toy example, just to get a better pattern match. Training then spends part of its small budget undoing those side effects. In DoRA each knob has its own learner, and each changes only as much as the task needs.
+
+In one line: **LoRA uses one tool for two jobs. DoRA gives each job its own tool, so the low-rank budget goes only to the hard job, the direction.**
+
+### Step 5: DoRA in the toy example
+
+Run the evening row through DoRA with the same LoRA update as in Step 3.
+
+1. **Start.** m₂ = ‖w₂‖ = 1.41 and B = 0, so w’₂ = 1.41 × (1, 0, 1, 0) / 1.41 = (1, 0, 1, 0). Nothing has changed yet.
+2. **LoRA turns the wheel.** Training produces the same V₂ = (3, 2, 1, 0). Normalizing gives the unit direction (0.80, 0.53, 0.27, 0). Times m₂ = 1.41, the row becomes (1.13, 0.76, 0.38, 0). That is exactly the pure rotation Step 3 said plain LoRA could not easily reach.
+3. **m presses the pedal, only if the task needs it.** Suppose training also raises m₂ to 2.0. The pattern stays the same and only the volume goes up.
+
+| Evening extractor | Volume | Pattern match with the dress | Score |
+|---|---|---|---|
+| Frozen W | 1.41 | 0.38 | 2.00 |
+| Plain LoRA | 3.74 | 0.57 | 8.00 |
+| DoRA after step 2 | 1.41 | 0.57 | 3.02 |
+| DoRA after step 3 (m₂ = 2.0) | 2.00 | 0.57 | 4.28 |
+
+Read the table by columns. Plain LoRA moved both columns with one update. In DoRA the pattern column moves only through B·A, and the volume column only through m. This is the independence that Step 2 saw in full fine-tuning.
+
+The same happens to every row at once. With rank 2, the two detectors in A rotate every output’s extractor, and each mᵢ sets that output’s volume.
+
+### Step 6: Did it work, and what it costs
+
+The authors repeated the Step 2 measurement on DoRA. Its ΔM and ΔD were negatively correlated, like full fine-tuning and unlike LoRA. In the paper’s experiments, DoRA also matched or beat LoRA at the same rank on language and vision-language tasks.
+
+The extra cost is small. For one 4096 × 4096 layer at r = 8:
+
+|  | Trainable numbers |
+|---|---|
+| LoRA (A + B) | 65,536 |
+| DoRA (A + B + m) | 65,536 + 4,096 = 69,632 |
+
+Training is somewhat slower and uses more memory, because the norm ‖W + BA‖ is computed every step. Implementations reduce this by treating the norm as a constant in the backward pass, as the paper suggests. After training, m · V / ‖V‖ can be merged into one plain matrix, so inference costs the same as the original model.
+
+### Side note: rows here, columns in the DoRA paper
+
+The DoRA paper says it normalizes *columns*, while this post normalizes *rows*. Both mean the same thing: one norm per feature extractor. Only the order of x and W differs.
+
+| Convention | Formula | Feature extractors are | Where it is used |
+|---|---|---|---|
+| This post | y = W·x, W is out × in | rows of W | this post, PyTorch’s nn.Linear weight |
+| DoRA paper | y = x·W, W is in × out | columns of W | the paper’s notation |
+
+The two matrices are transposes of each other, so the paper’s columns are this post’s rows. Hugging Face PEFT stores the weight as out × in and takes the norm across the input dimension, which gives one magnitude per output row.
+
+### Conclusion: from normalization to DoRA
+
+DoRA follows from four observations, each one leading to the next:
+
+1. **A tool.** Normalization splits every feature extractor into a volume (length) and a pattern (direction). Weight normalization showed that learning them separately makes training cleaner.
+2. **A measurement.** Through that lens, full fine-tuning moves volume and pattern independently, while LoRA moves them together.
+3. **A cause.** LoRA adds a low-rank B·A straight onto W, so the same few numbers set both knobs, and holding each row’s length fixed is out of reach.
+4. **A fix.** Wrap LoRA in weight normalization: a trainable m for volume, and LoRA inside a normalized direction for pattern.
+
+Read in that order, DoRA is not a surprising formula. It is what you get when you apply a 2016 idea to a 2021 method, guided by one plot.
+
+The whole difference fits in one small table of jobs and tools:
+
+| Job | Tool in LoRA | Tool in DoRA |
+|---|---|---|
+| Change the pattern (direction, a point on the sphere) | B·A | B·A, normalized |
+| Change the volume (length, the radius) | B·A, the same tool | m, one number per row |
+
+**LoRA uses one tool for two jobs. DoRA gives each job its own tool, so the low-rank budget goes only to the hard job, the direction.**
+
+### Summary
+
+**LoRA**
+
+- W·x: every row of W is a feature detector, and the output is the list of scores.
+- A·x: A is a short list of r new detectors that squeeze x into r numbers.
+- B·(A·x): B decides how much each new feature pushes each output.
+- B·A ≈ ΔW: together they form a low-rank change to W, while W itself stays frozen.
+
+**DoRA**
+
+- Each detector’s score is length × ‖x‖ × cos θ: a volume knob and a pattern knob.
+- Plain LoRA turns both knobs with the same update.
+- DoRA normalizes each detector to length 1, so B·A can only change the pattern, and a learned m sets the volume.
+
+### Sources
+
+- Hu et al., [LoRA: Low-Rank Adaptation of Large Language Models](https://arxiv.org/abs/2106.09685), 2021.
+- Liu et al., [DoRA: Weight-Decomposed Low-Rank Adaptation](https://arxiv.org/abs/2402.09353), 2024.
+- Salimans and Kingma, [Weight Normalization](https://arxiv.org/abs/1602.07868), 2016.
