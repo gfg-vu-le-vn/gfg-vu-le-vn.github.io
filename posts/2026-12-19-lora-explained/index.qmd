@@ -121,6 +121,8 @@ Check it: (BA)·x = (3, 6, 0), the same as B·(A·x). So B·A plays the role of 
 - It is B·A (d × r times r × k), not A·B. A·B would be r × r, the wrong shape.
 - B·A approximates the update ΔW, not W itself. The final weight is W + B·A. LoRA never tries to compress the pretrained W.
 
+![W stays frozen. LoRA trains only B and A, and their product B·A is added on top. In this toy example that is 7 trained numbers next to 12 frozen ones.](lora-shapes.svg){fig-alt="The 3 by 4 frozen matrix W plus a 3 by 1 column B times a 1 by 4 row A equals W plus B·A. The four cells B·A changed are highlighted."}
+
 #### How A and B mirror W
 
 Look at the rows of B·A: row 1 is 1 × A, row 2 is 2 × A, row 3 is 0 × A. Every row of ΔW is a copy of A’s pattern, scaled by one entry of B. That is what “rank 1” means: ΔW can only ask one question of x, then send the answer to each output in different amounts.
@@ -321,6 +323,8 @@ $$
 
 It starts from m = ‖W‖ and B = 0, so on step 0 W’ = W and the model behaves exactly like the pretrained one.
 
+![The evening row from Part 1, drawn in 2-D. LoRA (orange) rotates the row and makes it longer at the same time. DoRA (green) rotates it by the same angle, while m keeps the length.](dora-knobs.svg){fig-alt="A unit circle with three arrows from the origin. Grey is the frozen row, length 1.41. Dashed orange is W plus BA, rotated 41 degrees and 3.74 long. Green is the DoRA row: same 41 degree rotation, length kept at 1.41."}
+
 | Piece | Comes from | Fixes |
 |---|---|---|
 | m | Weight normalization’s g | Volume gets its own learner, one number per row |
@@ -452,3 +456,7 @@ The whole difference fits in one small table of jobs and tools:
 - Hu et al., [LoRA: Low-Rank Adaptation of Large Language Models](https://arxiv.org/abs/2106.09685), 2021.
 - Liu et al., [DoRA: Weight-Decomposed Low-Rank Adaptation](https://arxiv.org/abs/2402.09353), 2024.
 - Salimans and Kingma, [Weight Normalization](https://arxiv.org/abs/1602.07868), 2016.
+
+### Further reading
+
+- Sebastian Raschka, [Improving LoRA: Implementing Weight-Decomposed Low-Rank Adaptation (DoRA) from Scratch](https://magazine.sebastianraschka.com/p/lora-and-dora-from-scratch), 2024. A code-first companion to this post. It builds LoRA and DoRA layers in PyTorch, step by step, and comes with a [notebook](https://github.com/rasbt/dora-from-scratch).

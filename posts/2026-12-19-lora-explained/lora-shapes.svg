@@ -1,0 +1,79 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="600" height="240" viewBox="0 0 600 240">
+<rect width="600" height="240" fill="#fff"/>
+<text x="88" y="36" text-anchor="middle" font-size="14" font-weight="700" fill="#222" font-family="Inter, Arial, sans-serif">W (frozen)</text>
+<text x="217" y="36" text-anchor="middle" font-size="14" font-weight="700" fill="#2f6f5e" font-family="Inter, Arial, sans-serif">B</text>
+<text x="324" y="36" text-anchor="middle" font-size="14" font-weight="700" fill="#2f6f5e" font-family="Inter, Arial, sans-serif">A</text>
+<text x="504" y="36" text-anchor="middle" font-size="14" font-weight="700" fill="#222" font-family="Inter, Arial, sans-serif">W + B·A</text>
+<rect x="20" y="56" width="34" height="34" fill="#e9e9e9" stroke="#fff" stroke-width="2"/>
+<text x="37.0" y="78.0" text-anchor="middle" font-size="15" fill="#222" font-family="Inter, Arial, sans-serif">0</text>
+<rect x="54" y="56" width="34" height="34" fill="#e9e9e9" stroke="#fff" stroke-width="2"/>
+<text x="71.0" y="78.0" text-anchor="middle" font-size="15" fill="#222" font-family="Inter, Arial, sans-serif">1</text>
+<rect x="88" y="56" width="34" height="34" fill="#e9e9e9" stroke="#fff" stroke-width="2"/>
+<text x="105.0" y="78.0" text-anchor="middle" font-size="15" fill="#222" font-family="Inter, Arial, sans-serif">0</text>
+<rect x="122" y="56" width="34" height="34" fill="#e9e9e9" stroke="#fff" stroke-width="2"/>
+<text x="139.0" y="78.0" text-anchor="middle" font-size="15" fill="#222" font-family="Inter, Arial, sans-serif">1</text>
+<rect x="20" y="90" width="34" height="34" fill="#e9e9e9" stroke="#fff" stroke-width="2"/>
+<text x="37.0" y="112.0" text-anchor="middle" font-size="15" fill="#222" font-family="Inter, Arial, sans-serif">1</text>
+<rect x="54" y="90" width="34" height="34" fill="#e9e9e9" stroke="#fff" stroke-width="2"/>
+<text x="71.0" y="112.0" text-anchor="middle" font-size="15" fill="#222" font-family="Inter, Arial, sans-serif">0</text>
+<rect x="88" y="90" width="34" height="34" fill="#e9e9e9" stroke="#fff" stroke-width="2"/>
+<text x="105.0" y="112.0" text-anchor="middle" font-size="15" fill="#222" font-family="Inter, Arial, sans-serif">1</text>
+<rect x="122" y="90" width="34" height="34" fill="#e9e9e9" stroke="#fff" stroke-width="2"/>
+<text x="139.0" y="112.0" text-anchor="middle" font-size="15" fill="#222" font-family="Inter, Arial, sans-serif">0</text>
+<rect x="20" y="124" width="34" height="34" fill="#e9e9e9" stroke="#fff" stroke-width="2"/>
+<text x="37.0" y="146.0" text-anchor="middle" font-size="15" fill="#222" font-family="Inter, Arial, sans-serif">0</text>
+<rect x="54" y="124" width="34" height="34" fill="#e9e9e9" stroke="#fff" stroke-width="2"/>
+<text x="71.0" y="146.0" text-anchor="middle" font-size="15" fill="#222" font-family="Inter, Arial, sans-serif">0</text>
+<rect x="88" y="124" width="34" height="34" fill="#e9e9e9" stroke="#fff" stroke-width="2"/>
+<text x="105.0" y="146.0" text-anchor="middle" font-size="15" fill="#222" font-family="Inter, Arial, sans-serif">1</text>
+<rect x="122" y="124" width="34" height="34" fill="#e9e9e9" stroke="#fff" stroke-width="2"/>
+<text x="139.0" y="146.0" text-anchor="middle" font-size="15" fill="#222" font-family="Inter, Arial, sans-serif">-1</text>
+<text x="180" y="114" text-anchor="middle" font-size="26" font-weight="400" fill="#222" font-family="Inter, Arial, sans-serif">+</text>
+<rect x="200" y="56" width="34" height="34" fill="#d7ebe4" stroke="#fff" stroke-width="2"/>
+<text x="217.0" y="78.0" text-anchor="middle" font-size="15" fill="#222" font-family="Inter, Arial, sans-serif">1</text>
+<rect x="200" y="90" width="34" height="34" fill="#d7ebe4" stroke="#fff" stroke-width="2"/>
+<text x="217.0" y="112.0" text-anchor="middle" font-size="15" fill="#222" font-family="Inter, Arial, sans-serif">2</text>
+<rect x="200" y="124" width="34" height="34" fill="#d7ebe4" stroke="#fff" stroke-width="2"/>
+<text x="217.0" y="146.0" text-anchor="middle" font-size="15" fill="#222" font-family="Inter, Arial, sans-serif">0</text>
+<text x="246" y="78" text-anchor="middle" font-size="26" font-weight="400" fill="#222" font-family="Inter, Arial, sans-serif">·</text>
+<rect x="256" y="56" width="34" height="34" fill="#d7ebe4" stroke="#fff" stroke-width="2"/>
+<text x="273.0" y="78.0" text-anchor="middle" font-size="15" fill="#222" font-family="Inter, Arial, sans-serif">1</text>
+<rect x="290" y="56" width="34" height="34" fill="#d7ebe4" stroke="#fff" stroke-width="2"/>
+<text x="307.0" y="78.0" text-anchor="middle" font-size="15" fill="#222" font-family="Inter, Arial, sans-serif">1</text>
+<rect x="324" y="56" width="34" height="34" fill="#d7ebe4" stroke="#fff" stroke-width="2"/>
+<text x="341.0" y="78.0" text-anchor="middle" font-size="15" fill="#222" font-family="Inter, Arial, sans-serif">0</text>
+<rect x="358" y="56" width="34" height="34" fill="#d7ebe4" stroke="#fff" stroke-width="2"/>
+<text x="375.0" y="78.0" text-anchor="middle" font-size="15" fill="#222" font-family="Inter, Arial, sans-serif">0</text>
+<text x="414" y="114" text-anchor="middle" font-size="26" font-weight="400" fill="#222" font-family="Inter, Arial, sans-serif">=</text>
+<rect x="436" y="56" width="34" height="34" fill="#d7ebe4" stroke="#fff" stroke-width="2"/>
+<text x="453.0" y="78.0" text-anchor="middle" font-size="15" fill="#222" font-family="Inter, Arial, sans-serif">1</text>
+<rect x="470" y="56" width="34" height="34" fill="#d7ebe4" stroke="#fff" stroke-width="2"/>
+<text x="487.0" y="78.0" text-anchor="middle" font-size="15" fill="#222" font-family="Inter, Arial, sans-serif">2</text>
+<rect x="504" y="56" width="34" height="34" fill="#f5f5f5" stroke="#fff" stroke-width="2"/>
+<text x="521.0" y="78.0" text-anchor="middle" font-size="15" fill="#222" font-family="Inter, Arial, sans-serif">0</text>
+<rect x="538" y="56" width="34" height="34" fill="#f5f5f5" stroke="#fff" stroke-width="2"/>
+<text x="555.0" y="78.0" text-anchor="middle" font-size="15" fill="#222" font-family="Inter, Arial, sans-serif">1</text>
+<rect x="436" y="90" width="34" height="34" fill="#d7ebe4" stroke="#fff" stroke-width="2"/>
+<text x="453.0" y="112.0" text-anchor="middle" font-size="15" fill="#222" font-family="Inter, Arial, sans-serif">3</text>
+<rect x="470" y="90" width="34" height="34" fill="#d7ebe4" stroke="#fff" stroke-width="2"/>
+<text x="487.0" y="112.0" text-anchor="middle" font-size="15" fill="#222" font-family="Inter, Arial, sans-serif">2</text>
+<rect x="504" y="90" width="34" height="34" fill="#f5f5f5" stroke="#fff" stroke-width="2"/>
+<text x="521.0" y="112.0" text-anchor="middle" font-size="15" fill="#222" font-family="Inter, Arial, sans-serif">1</text>
+<rect x="538" y="90" width="34" height="34" fill="#f5f5f5" stroke="#fff" stroke-width="2"/>
+<text x="555.0" y="112.0" text-anchor="middle" font-size="15" fill="#222" font-family="Inter, Arial, sans-serif">0</text>
+<rect x="436" y="124" width="34" height="34" fill="#f5f5f5" stroke="#fff" stroke-width="2"/>
+<text x="453.0" y="146.0" text-anchor="middle" font-size="15" fill="#222" font-family="Inter, Arial, sans-serif">0</text>
+<rect x="470" y="124" width="34" height="34" fill="#f5f5f5" stroke="#fff" stroke-width="2"/>
+<text x="487.0" y="146.0" text-anchor="middle" font-size="15" fill="#222" font-family="Inter, Arial, sans-serif">0</text>
+<rect x="504" y="124" width="34" height="34" fill="#f5f5f5" stroke="#fff" stroke-width="2"/>
+<text x="521.0" y="146.0" text-anchor="middle" font-size="15" fill="#222" font-family="Inter, Arial, sans-serif">1</text>
+<rect x="538" y="124" width="34" height="34" fill="#f5f5f5" stroke="#fff" stroke-width="2"/>
+<text x="555.0" y="146.0" text-anchor="middle" font-size="15" fill="#222" font-family="Inter, Arial, sans-serif">-1</text>
+<text x="88" y="186" text-anchor="middle" font-size="13" font-weight="400" fill="#222" font-family="Inter, Arial, sans-serif">3 × 4 = 12 numbers</text>
+<text x="88" y="204" text-anchor="middle" font-size="12" font-weight="400" fill="#777" font-family="Inter, Arial, sans-serif">not trained</text>
+<text x="290" y="186" text-anchor="middle" font-size="13" font-weight="400" fill="#2f6f5e" font-family="Inter, Arial, sans-serif">3 + 4 = 7 numbers</text>
+<text x="290" y="204" text-anchor="middle" font-size="12" font-weight="400" fill="#2f6f5e" font-family="Inter, Arial, sans-serif">trained (rank r = 1)</text>
+<text x="504" y="186" text-anchor="middle" font-size="13" font-weight="400" fill="#222" font-family="Inter, Arial, sans-serif">used at inference</text>
+<text x="504" y="204" text-anchor="middle" font-size="12" font-weight="400" fill="#777" font-family="Inter, Arial, sans-serif">green cells changed</text>
+<text x="290" y="232" text-anchor="middle" font-size="12" font-weight="400" fill="#555" font-family="Inter, Arial, sans-serif">At real sizes (4096 × 4096, r = 8): 16.8M frozen vs 65.5K trained, about 0.4%.</text>
+</svg>

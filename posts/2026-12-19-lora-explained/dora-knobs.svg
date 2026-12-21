@@ -1,0 +1,32 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="680" height="340" viewBox="0 0 680 340">
+<defs><marker id="mg" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto"><path d="M0,0 L10,5 L0,10 z" fill="#888"/></marker><marker id="mo" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto"><path d="M0,0 L10,5 L0,10 z" fill="#c0623b"/></marker><marker id="mn" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto"><path d="M0,0 L10,5 L0,10 z" fill="#2f6f5e"/></marker></defs>
+<rect width="680" height="340" fill="#fff"/>
+<line x1="120" y1="255" x2="400" y2="255" stroke="#ccc"/>
+<line x1="140" y1="275" x2="140" y2="-5" stroke="#ccc"/>
+<circle cx="140" cy="255" r="60" fill="none" stroke="#bbb" stroke-dasharray="4 4"/>
+<text x="74" y="249" text-anchor="end" font-size="12" fill="#888" font-family="Inter, Arial, sans-serif">length 1</text>
+<path d="M152.7,220.0 A37.2,37.2 0 0 1 172.5,237.0" fill="none" stroke="#2f6f5e" stroke-width="1.5"/>
+<text x="175.2" y="218.5" font-size="12" fill="#2f6f5e" font-family="Inter, Arial, sans-serif">41°</text>
+<line x1="140.0" y1="255.0" x2="336.3" y2="146.2" stroke="#c0623b" stroke-width="3" stroke-dasharray="7 5" marker-end="url(#mo)"/>
+<line x1="140.0" y1="255.0" x2="168.9" y2="175.5" stroke="#888" stroke-width="3"  marker-end="url(#mg)"/>
+<line x1="140.0" y1="255.0" x2="214.0" y2="214.0" stroke="#2f6f5e" stroke-width="3"  marker-end="url(#mn)"/>
+<circle cx="192.5" cy="225.9" r="4" fill="#2f6f5e"/>
+<text x="108.9" y="165.5" font-size="13" fill="#666" font-family="Inter, Arial, sans-serif">W, length 1.41</text>
+<text x="336.3" y="134.2" text-anchor="end" font-size="13" fill="#c0623b" font-family="Inter, Arial, sans-serif">LoRA: W + BA, length 3.74</text>
+<text x="222.0" y="230.0" font-size="13" fill="#2f6f5e" font-family="Inter, Arial, sans-serif">DoRA: m · (W+BA)/||W+BA||</text>
+<text x="420" y="40" font-size="15" font-weight="700" fill="#222" font-family="Inter, Arial, sans-serif">One row of W, before and after</text>
+<g font-size="13" fill="#222" font-family="Inter, Arial, sans-serif">
+<text x="420" y="72" fill="#888" font-weight="700">Grey: frozen W</text>
+<text x="420" y="90">the evening row from the toy example.</text>
+<text x="420" y="118" fill="#c0623b" font-weight="700">Orange: LoRA adds B·A directly</text>
+<text x="420" y="136">It rotates 41° and gets 2.6× longer.</text>
+<text x="420" y="164" fill="#2f6f5e" font-weight="700">Green dot: (W+BA) / ||W+BA||</text>
+<text x="420" y="182">always on the unit circle, so B·A</text>
+<text x="420" y="200">can only set the direction.</text>
+<text x="420" y="228" fill="#2f6f5e" font-weight="700">Green arrow: m sets the length</text>
+<text x="420" y="246">Here m = ||W|| = 1.41, so the row rotates</text>
+<text x="420" y="264">without getting any louder.</text>
+</g>
+<text x="420" y="300" font-size="11" fill="#888" font-family="Inter, Arial, sans-serif">2-D sketch of a 4-D vector: angles and lengths</text>
+<text x="420" y="315" font-size="11" fill="#888" font-family="Inter, Arial, sans-serif">match the toy example, positions are illustrative.</text>
+</svg>
