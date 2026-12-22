@@ -1,0 +1,166 @@
+---
+title: "No country for old coders"
+description: "We measure coding agents with a ruler made for a person typing. Five stages from characters to principles, why the old ruler fails, and why the new job is the architect."
+date: 2026-12-22
+categories: [ai, engineering, essay]
+image: thumbnail.svg
+---
+
+We still measure engines in horsepower. When the machine arrived, people described it with the ruler they already had, and the ruler was a horse.
+
+I think software is in that moment now. We have a new machine, and we measure it in lines of code, pull requests and features. The numbers go up and everyone is happy. But the ruler was made for a person typing, and the person is typing less and less.
+
+In 1910 there were [more than 24 million horses and mules](https://eh.net/encyclopedia/economic-history-of-tractors-in-the-united-states/) on American farms. The tractor took about fifty years to finish spreading. For coders, the same kind of change has taken around two.
+
+## From characters to principles
+
+Take one ordinary ticket and follow it through the years: *customers can apply a discount code at checkout*.
+
+### Stage 1: type every character
+
+I write the function myself. When I get stuck, I search Stack Overflow or GitHub, find something close, paste it and fix it. The limit is what I know and how fast I can find the rest.
+
+### Stage 2: ask for a function
+
+ChatGPT changes where I ask. I write "give me a function that checks if a discount code has expired", then copy and paste the answer. The work is the same shape as before, only the search is gone.
+
+Stack Overflow shows how completely it went. It had [more than 200,000 questions a month in early 2014, and 3,862 in December 2025](https://www.techzine.eu/news/devops/137686/stack-overflow-in-freefall-78-percent-drop-in-number-of-questions).
+
+### Stage 3: the agent closes the loop
+
+Now the agent writes the function, runs the test, reads the error and tries again. My job is to split the discount ticket into small pieces that are easy to verify: validate the code, calculate the new total, show the error message. I still need to understand the code and know how to build the whole thing.
+
+For me this was 2x to 3x. But the models were weak on anything medium-sized. Give them the whole ticket and they got lost, so everything had to be cut to a little more than a function. Process carried the work, because the model could not. Nobody could seriously vibe code at this stage.
+
+### Stage 4: the agent takes the ticket
+
+Then the models got smarter, and I could hand over the discount ticket whole. METR measures this by how long a task takes a skilled human, and finds the length at which a model succeeds half the time. In its [January 2026 results](https://metr.org/blog/2026-01-29-time-horizon-1-1/), an early GPT-4 managed about 4 minutes, o3 about 2 hours and Claude Opus 4.5 more than 5 hours. By [November 2026](https://metr.org/blog/2026-11-20-q4-2026-capability-update/) the best public models reached up to 27 hours on a newer set of tasks. The error bars are wide and the two sets are not the same test, but the direction is clear.
+
+Skills became the multiplier. A skill is a written process that an agent can follow. [Matt Pocock's collection](https://raw.githubusercontent.com/mattpocock/skills/main/README.md) has one that interviews you about a plan until every open question is answered, one that splits the plan into tickets, and one that builds from those tickets with tests and a review. With this kind of setup I have seen a big ticket that used to take a week finish in 4 hours. My output is up around 10x.
+
+### Stage 5: write the rules the agent decides by
+
+At stage 4 the agent still stops to ask me things. Can two discount codes be combined? Where should the total be calculated? If I answer one by one, I am the slowest part of the system.
+
+So I stop answering questions and start writing principles: *prices are calculated on the server, never in the browser. Every pricing change is tested with an expired code, a zero total and two codes at once.* The next agent does not ask. Neither does the one after it.
+
+| Stage | What I hand over | What I do | What limits us |
+|---|---|---|---|
+| 1. Type | Nothing | Write every character | What I know |
+| 2. Ask | A question | Copy, paste, fix | Joining the pieces |
+| 3. Loop | A function with a test | Split work into small pieces | The model |
+| 4. Ticket | A whole ticket | Assign work, answer questions | My attention |
+| 5. Principles | The way to decide | Write and repair the rules | The quality of the rules |
+
+## The old ruler
+
+I just told you 2x, 3x and 10x. Those are my own numbers, and they are measured with the old ruler.
+
+Imagine a man who can lift 50 kg. Give him a crane and he lifts 5,000 kg. Did he become 100 times stronger? The scale is correct, but it is answering a question nobody should ask any more. The useful questions are now about the crane: is it standing on solid ground, and is it lifting the right thing?
+
+The old ruler worked through stages 1 to 3, because a person was still behind every line. It is failing now in three ways.
+
+**It counts movement, not arrival.** Faros AI compared teams with high and low AI use across [22,000 developers](https://www.faros.ai/research/ai-acceleration-whiplash). Tasks completed were up 33.7%. Bugs per developer were up 54%, and deployments per week were down 11.7%. Faros sells engineering analytics, so read it with care. Still, a team that only counts tasks would call this a great year.
+
+**It cannot find a "before" to compare with.** In early 2025 METR ran a careful experiment with [16 experienced developers on 246 real issues](https://metr.org/blog/2025-07-10-early-2025-ai-experienced-os-dev-study/). With AI they were 19% slower, while they believed they were 20% faster. That should make all of us careful about our own numbers, mine included.
+
+When METR [repeated it with late-2025 tools](https://metr.org/blog/2026-02-24-uplift-update/), returning developers looked about 18% faster and new ones about 4%, but both ranges still included "no change", and METR called the evidence very weak. Many developers refused to join, because they did not want to work without AI. Others kept some tasks out of the study for the same reason. You cannot weigh the man without the crane if he will not put it down.
+
+**The tests for the machine wear out too.** SWE-bench Verified was the standard exam for coding models. In February 2026 [OpenAI stopped reporting it](https://openai.com/index/why-we-no-longer-evaluate-swe-bench-verified/). Of 138 hard problems it audited, 59.4% had serious flaws in the test or the description, and models could repeat some of the original answers from memory.
+
+### What a new ruler could measure
+
+I don't have the final answer. These are the questions I would start with:
+
+- **Outcome:** did the discount code work for customers, and is it still working a month later?
+- **Independence:** how much of the ticket finished without a human stepping in?
+- **Repetition:** when an agent makes a mistake, does a new rule stop it from happening again?
+- **Cost of trust:** how much human time does it take to be sure the result is right?
+
+## Happy and worried
+
+Everybody I see is happy and worried at the same time.
+
+Happy, because the wall around what we know has fallen. Before, a developer could only build what they knew how to build. Now you can ask for something you don't know how to do, and the job gets done. It sounds weird, but it is normal now.
+
+Vibe coding is real. Andrej Karpathy gave it the name in February 2025, for throwaway projects. One year later, the same person described professional work: ["you are not writing the code directly 99% of the time"](https://thenewstack.io/vibe-coding-is-passe/).
+
+Worried, because the tool is stronger than anything we imagined a year ago. Between those two moments, the same Karpathy wrote: ["I've never felt this much behind as a programmer."](https://www.aol.com/news/guy-coined-vibe-coding-now-172146964.html) If Karpathy feels behind, the rest of us can admit it too.
+
+The worry has some numbers behind it. Stanford researchers find that employment of 22 to 25 year olds in the jobs most exposed to AI is [about 19% below](https://digitaleconomy.stanford.edu/news/canariesaug26/) where it would be if it had kept pace with less exposed jobs. This covers many occupations, and they do not claim AI caused all of it. But the gap was 15% a year earlier.
+
+So this is not only a story about old coders. The study sees no similar gap for experienced workers. So far, the door seems to be closing first on the young ones.
+
+## The new job is the architect
+
+When people see an engineer giving tickets to agents, they say "so now you are a PM". I don't think so.
+
+A PM says what is needed: customers want discount codes. They can propose the idea without knowing how to build it. An architect stands in a different place. The architect of a skyscraper does not pour the concrete, and may not know how to. But they know the structure, how the loads flow, which material is allowed where, and what must never be done. With that on paper, a thousand workers can make good choices without calling the architect every time.
+
+That is the engineer's job now. I don't make each decision. I write the principle that makes it, and when the result is wrong, I fix the principle and not only the code.
+
+One team at OpenAI has [described working this way](https://openai.com/index/harness-engineering/). Three engineers, later seven, spent about five months on a product with zero lines written by hand. Their motto is "Humans steer. Agents execute." Three things they learned fit the architect picture:
+
+- **Draw a map, not a manual.** One giant instruction file failed. A file of about 100 lines that points to deeper documents worked.
+- **Fix the structure, leave the rest free.** In their words: "By enforcing invariants, not micromanaging implementations, we let agents ship fast without undermining the foundation."
+- **Make the rules check themselves.** Custom linters enforce the architecture, and the error message tells the agent how to repair the problem.
+
+Their headline result, by the way, was about a million lines of code and 1,500 pull requests. Even the people building the crane still report in horsepower.
+
+## The next phase: things we never dreamed of
+
+So far I have talked about doing the same work faster. The happy case is bigger than that. It is doing work we could not do at all.
+
+Go back to the discount ticket. A backend engineer finishes it and thinks: why not a full loyalty program, with a mobile app and a model that picks the right offer? In the past the idea died there, because they had never built an app or trained a model. Now they can try. They ask the agent for help, see what is wrong, correct it and improve it. They learn the thing by building it.
+
+This has already started. Anthropic, which makes one of these agents, [surveyed 132 of its own engineers and researchers](https://www.anthropic.com/news/how-ai-is-transforming-work-at-anthropic) in 2025. They said 27% of the work they did with AI would not have been done without it. Backend engineers were building user interfaces. It is a company studying its own people and its own product, but it matches what I see.
+
+The abstraction has moved up one more level. We went from characters to functions, from functions to tickets, from tickets to principles. The next level is the idea itself. When building is cheap, the rare thing is to imagine something worth building.
+
+### More jobs, not fewer
+
+I believe this ends with more jobs. When the spreadsheet arrived, it [replaced a lot of bookkeepers and accounting clerks](https://www.wfae.org/2015-02-27/how-the-electronic-spreadsheet-revolutionized-business). But the number of accountants went up, because people started asking them to do more. You could play "what if" with a whole business in an afternoon, so everybody wanted to.
+
+There are early signs of the same thing in software. In the US, [software job postings rose almost 15%](https://hiringlab.indeed.com/2026/07/08/ai-and-job-postings-from-destruction-to-creation/) between February 2025 and July 2026, while all postings together fell 7%. The US government [projects 15.8% more software developers](https://www.bls.gov/opub/ted/2026/artificial-intelligence-information-technology-and-employment-2024-34.htm) by 2034, against 3.1% for all jobs.
+
+It is not a clean victory. Those postings are still about 27.5% below the level before the pandemic, and 71% of the recent growth is in senior roles. This is the other side of the closing door for young people. More jobs in total does not mean the same jobs, or an open door for everyone. If we want the happy case, we have to teach beginners to work at the new level, and not wait for them to become senior by typing.
+
+### The floor and the ceiling
+
+My guess is that the floor is 10x. Anyone who learns to use these tools will get there. The ceiling is 100x or more, and it belongs to people with creativity, who cross the border of their own field and make something they never imagined they could.
+
+I know, I am using the old ruler again. But maybe that is the point. At the floor you can still count, because it is the same work, only more of it. At the ceiling there is nothing to compare with, because before the machine, that work did not exist.
+
+## No country for old coders
+
+If you have coded for years or decades, this is very hard. The thing you were proud of, the typing, the syntax, the function you knew by heart, is losing its price. In April 2023 Kent Beck, who has been programming for decades, wrote that 90% of his skills were now worth nothing, ["but the other 10% are worth 1000x"](https://newsletter.kentbeck.com/p/90-of-my-skills-are-now-worth-0). Which 10% was still an open question. Two years later [Beck had an answer](https://simonwillison.net/2025/Jun/22/kent-beck/): having a vision, setting milestones, and keeping a design from becoming too complex.
+
+That is good news for old coders, if they are willing to move. You can only write "never calculate the price in the browser" if you have been burned by it once. The years are not wasted. They have to change form, from something in your fingers to something written down that a machine can follow.
+
+So start small. The next time an agent asks you a question, don't only answer it. Write the rule that would have answered it, and see if the question comes back.
+
+I believe the coding task, as we knew it, is going away. What stays is the principle, the flow, the architecture and the rules. The farmer who got the first machine did not stop being a farmer. But they did have to stop walking behind the horse. And from the seat of the machine, they could look at land they had never thought of farming.
+
+Welcome to the new era.
+
+## Sources
+
+- [Economic History of Tractors in the United States](https://eh.net/encyclopedia/economic-history-of-tractors-in-the-united-states/), EH.net
+- [Stack Overflow in freefall](https://www.techzine.eu/news/devops/137686/stack-overflow-in-freefall-78-percent-drop-in-number-of-questions), Techzine
+- [Time Horizon 1.1](https://metr.org/blog/2026-01-29-time-horizon-1-1/), METR, January 2026
+- [Q4 2026 capability update](https://metr.org/blog/2026-11-20-q4-2026-capability-update/), METR, November 2026
+- [Early-2025 AI and experienced open-source developers](https://metr.org/blog/2025-07-10-early-2025-ai-experienced-os-dev-study/), METR, July 2025
+- [Uplift update](https://metr.org/blog/2026-02-24-uplift-update/), METR, February 2026
+- [Skills README](https://raw.githubusercontent.com/mattpocock/skills/main/README.md), Matt Pocock
+- [The Acceleration Whiplash](https://www.faros.ai/research/ai-acceleration-whiplash), Faros AI
+- [Why we no longer evaluate SWE-bench Verified](https://openai.com/index/why-we-no-longer-evaluate-swe-bench-verified/), OpenAI, February 2026
+- [Harness engineering](https://openai.com/index/harness-engineering/), OpenAI, February 2026
+- [Vibe coding is passé](https://thenewstack.io/vibe-coding-is-passe/), The New Stack, February 2026
+- [Karpathy on feeling behind](https://www.aol.com/news/guy-coined-vibe-coding-now-172146964.html), AOL, December 2025
+- [Canaries update](https://digitaleconomy.stanford.edu/news/canariesaug26/), Stanford Digital Economy Lab, August 2026
+- [90% of My Skills Are Now Worth $0](https://newsletter.kentbeck.com/p/90-of-my-skills-are-now-worth-0), Kent Beck, April 2023
+- [Kent Beck on leverage](https://simonwillison.net/2025/Jun/22/kent-beck/), Simon Willison's blog, June 2025
+- [How AI is transforming work at Anthropic](https://www.anthropic.com/news/how-ai-is-transforming-work-at-anthropic), Anthropic, December 2025
+- [How the electronic spreadsheet revolutionized business](https://www.wfae.org/2015-02-27/how-the-electronic-spreadsheet-revolutionized-business), WFAE, February 2015
+- [AI and job postings: from destruction to creation?](https://hiringlab.indeed.com/2026/07/08/ai-and-job-postings-from-destruction-to-creation/), Indeed Hiring Lab, July 2026
+- [AI, information technology and employment, 2024–34](https://www.bls.gov/opub/ted/2026/artificial-intelligence-information-technology-and-employment-2024-34.htm), US Bureau of Labor Statistics, July 2026
